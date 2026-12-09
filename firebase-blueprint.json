@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Persistent NASA TESS ecliptic hunting campaign state and resume cursor for a single observer.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "campaignVersion": {
+          "type": "number"
+        },
+        "tilesCompleted": {
+          "type": "number"
+        },
+        "totalRawCadences": {
+          "type": "number"
+        },
+        "areaScannedArcmin2": {
+          "type": "number"
+        },
+        "nextIndex": {
+          "type": "number"
+        },
+        "lastTileLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "campaignVersion",
+        "tilesCompleted",
+        "totalRawCadences",
+        "areaScannedArcmin2",
+        "nextIndex",
+        "lastTileLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScannedTile": {
+      "title": "ScannedTile",
+      "description": "Permanent record of an already-explored NASA TESS sky tile so it is never re-scanned.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "campaignId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tileKey": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "sector": {
+          "type": "number"
+        },
+        "ra": {
+          "type": "number"
+        },
+        "dec": {
+          "type": "number"
+        },
+        "bestSnr": {
+          "type": "number"
+        },
+        "snrH1": {
+          "type": "number"
+        },
+        "snrH2": {
+          "type": "number"
+        },
+        "reverseSnr": {
+          "type": "number"
+        },
+        "stationarySnr": {
+          "type": "number"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "rawCadences": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "campaignId",
+        "tileKey",
+        "label",
+        "sector",
+        "ra",
+        "dec",
+        "bestSnr",
+        "snrH1",
+        "snrH2",
+        "reverseSnr",
+        "stationarySnr",
+        "passed",
+        "rawCadences",
+        "createdAt"
+      ]
+    },
+    "Candidate": {
+      "title": "Candidate",
+      "description": "Complete scientific discovery dossier for a candidate moving object detected in real NASA TESS FITS data.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "campaignId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tileKey": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "sector": {
+          "type": "number"
+        },
+        "camera": {
+          "type": "number"
+        },
+        "ccd": {
+          "type": "number"
+        },
+        "dateObs": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "midEpochJd": {
+          "type": "number"
+        },
+        "ra": {
+          "type": "number"
+        },
+        "dec": {
+          "type": "number"
+        },
+        "detectedRa": {
+          "type": "number"
+        },
+        "detectedDec": {
+          "type": "number"
+        },
+        "raSexagesimal": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "decSexagesimal": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "bestSnr": {
+          "type": "number"
+        },
+        "snrH1": {
+          "type": "number"
+        },
+        "snrH2": {
+          "type": "number"
+        },
+        "reverseSnr": {
+          "type": "number"
+        },
+        "stationarySnr": {
+          "type": "number"
+        },
+        "bestVra": {
+          "type": "number"
+        },
+        "bestVdec": {
+          "type": "number"
+        },
+        "estDistanceAU": {
+          "type": "number"
+        },
+        "fluxElectronsPerSec": {
+          "type": "number"
+        },
+        "rawCadences": {
+          "type": "number"
+        },
+        "mpcReport": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "verified", "false_positive"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "campaignId",
+        "tileKey",
+        "label",
+        "sector",
+        "camera",
+        "ccd",
+        "dateObs",
+        "midEpochJd",
+        "ra",
+        "dec",
+        "detectedRa",
+        "detectedDec",
+        "raSexagesimal",
+        "decSexagesimal",
+        "bestSnr",
+        "snrH1",
+        "snrH2",
+        "reverseSnr",
+        "stationarySnr",
+        "bestVra",
+        "bestVdec",
+        "estDistanceAU",
+        "fluxElectronsPerSec",
+        "rawCadences",
+        "mpcReport",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "User-owned NASA TESS hunting campaign state and cumulative progress."
+    },
+    "/campaigns/{campaignId}/scannedTiles/{tileKey}": {
+      "schema": { "$ref": "#/entities/ScannedTile" },
+      "description": "Permanent deduplicated log of explored NASA TESS sky tiles under a campaign."
+    },
+    "/campaigns/{campaignId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/Candidate" },
+      "description": "Complete permanent discovery archive of candidate TNO detections under a campaign."
+    }
+  }
+}

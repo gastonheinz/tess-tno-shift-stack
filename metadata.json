@@ -1,0 +1,6 @@
+{
+  "name": "Observatorio TNO — Buscador Shift-and-Stack",
+  "description": "Plataforma astronómica de descubrimiento de objetos transneptunianos mediante apilado Shift-and-Stack, recortes reales DECam DR10 y cruce en vivo con el catálogo JPL de la NASA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

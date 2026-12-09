@@ -1,0 +1,226 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTileKey(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasAll([
+          'ownerId', 'campaignVersion', 'tilesCompleted', 'totalRawCadences',
+          'areaScannedArcmin2', 'nextIndex', 'lastTileLabel', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'campaignVersion', 'tilesCompleted', 'totalRawCadences',
+          'areaScannedArcmin2', 'nextIndex', 'lastTileLabel', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.campaignVersion is number && data.campaignVersion >= 1 && data.campaignVersion <= 100 &&
+        data.tilesCompleted is number && data.tilesCompleted >= 0 && data.tilesCompleted <= 1000000 &&
+        data.totalRawCadences is number && data.totalRawCadences >= 0 &&
+        data.areaScannedArcmin2 is number && data.areaScannedArcmin2 >= 0 &&
+        data.nextIndex is number && data.nextIndex >= 0 && data.nextIndex <= 100000 &&
+        data.lastTileLabel is string && data.lastTileLabel.size() <= 80 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidScannedTile(data, campaignId, tileKey) {
+      return data.keys().hasAll([
+          'ownerId', 'campaignId', 'tileKey', 'label', 'sector', 'ra', 'dec',
+          'bestSnr', 'snrH1', 'snrH2', 'reverseSnr', 'stationarySnr', 'passed',
+          'rawCadences', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'campaignId', 'tileKey', 'label', 'sector', 'ra', 'dec',
+          'bestSnr', 'snrH1', 'snrH2', 'reverseSnr', 'stationarySnr', 'passed',
+          'rawCadences', 'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.campaignId) &&
+        data.campaignId == campaignId &&
+        isValidTileKey(data.tileKey) &&
+        data.tileKey == tileKey &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.sector is number && data.sector >= 1 && data.sector <= 200 &&
+        data.ra is number && data.ra >= 0 && data.ra <= 360 &&
+        data.dec is number && data.dec >= -90 && data.dec <= 90 &&
+        data.bestSnr is number &&
+        data.snrH1 is number &&
+        data.snrH2 is number &&
+        data.reverseSnr is number &&
+        data.stationarySnr is number &&
+        data.passed is bool &&
+        data.rawCadences is number && data.rawCadences >= 0 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCandidate(data, campaignId) {
+      return data.keys().hasAll([
+          'ownerId', 'campaignId', 'tileKey', 'label', 'sector', 'camera', 'ccd',
+          'dateObs', 'midEpochJd', 'ra', 'dec', 'detectedRa', 'detectedDec',
+          'raSexagesimal', 'decSexagesimal', 'bestSnr', 'snrH1', 'snrH2',
+          'reverseSnr', 'stationarySnr', 'bestVra', 'bestVdec', 'estDistanceAU',
+          'fluxElectronsPerSec', 'rawCadences', 'mpcReport', 'status', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'campaignId', 'tileKey', 'label', 'sector', 'camera', 'ccd',
+          'dateObs', 'midEpochJd', 'ra', 'dec', 'detectedRa', 'detectedDec',
+          'raSexagesimal', 'decSexagesimal', 'bestSnr', 'snrH1', 'snrH2',
+          'reverseSnr', 'stationarySnr', 'bestVra', 'bestVdec', 'estDistanceAU',
+          'fluxElectronsPerSec', 'rawCadences', 'mpcReport', 'status', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.campaignId) &&
+        data.campaignId == campaignId &&
+        isValidTileKey(data.tileKey) &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.sector is number && data.sector >= 1 && data.sector <= 200 &&
+        data.camera is number && data.camera >= 0 && data.camera <= 4 &&
+        data.ccd is number && data.ccd >= 0 && data.ccd <= 4 &&
+        data.dateObs is string && data.dateObs.size() <= 40 &&
+        data.midEpochJd is number &&
+        data.ra is number && data.ra >= 0 && data.ra <= 360 &&
+        data.dec is number && data.dec >= -90 && data.dec <= 90 &&
+        data.detectedRa is number && data.detectedRa >= 0 && data.detectedRa <= 360 &&
+        data.detectedDec is number && data.detectedDec >= -90 && data.detectedDec <= 90 &&
+        data.raSexagesimal is string && data.raSexagesimal.size() <= 24 &&
+        data.decSexagesimal is string && data.decSexagesimal.size() <= 24 &&
+        data.bestSnr is number &&
+        data.snrH1 is number &&
+        data.snrH2 is number &&
+        data.reverseSnr is number &&
+        data.stationarySnr is number &&
+        data.bestVra is number &&
+        data.bestVdec is number &&
+        data.estDistanceAU is number &&
+        data.fluxElectronsPerSec is number &&
+        data.rawCadences is number && data.rawCadences >= 0 &&
+        data.mpcReport is string && data.mpcReport.size() <= 2000 &&
+        data.status in ['pending', 'verified', 'false_positive'] &&
+        data.notes is string && data.notes.size() <= 600 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /campaigns/{campaignId} {
+      allow get: if isSignedIn() &&
+        isValidId(campaignId) &&
+        (resource == null ? campaignId == request.auth.uid : existing().ownerId == request.auth.uid);
+
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(campaignId) &&
+        campaignId == request.auth.uid &&
+        isValidCampaign(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(campaignId) &&
+        isValidCampaign(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'campaignVersion', 'tilesCompleted', 'totalRawCadences',
+          'areaScannedArcmin2', 'nextIndex', 'lastTileLabel', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /scannedTiles/{tileKey} {
+        allow get: if isSignedIn() &&
+          isValidId(campaignId) &&
+          isValidTileKey(tileKey) &&
+          (resource == null ? campaignId == request.auth.uid : existing().ownerId == request.auth.uid);
+
+        allow list: if isSignedIn() &&
+          isValidId(campaignId) &&
+          existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidTileKey(tileKey) &&
+          isValidScannedTile(incoming(), campaignId, tileKey) &&
+          incoming().createdAt == request.time &&
+          get(/databases/$(database)/documents/campaigns/$(campaignId)).data.ownerId == request.auth.uid;
+
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /candidates/{candidateId} {
+        allow get: if isSignedIn() &&
+          isValidId(campaignId) &&
+          isValidId(candidateId) &&
+          (resource == null ? campaignId == request.auth.uid : existing().ownerId == request.auth.uid);
+
+        allow list: if isSignedIn() &&
+          isValidId(campaignId) &&
+          existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(candidateId) &&
+          isValidCandidate(incoming(), campaignId) &&
+          incoming().status == 'pending' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          get(/databases/$(database)/documents/campaigns/$(campaignId)).data.ownerId == request.auth.uid;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(candidateId) &&
+          isValidCandidate(incoming(), campaignId) &&
+          existing().ownerId == request.auth.uid &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().campaignId == existing().campaignId &&
+          incoming().tileKey == existing().tileKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          // Terminal state lock: once verified or marked false_positive, status cannot be overwritten
+          existing().status == 'pending' &&
+          get(/databases/$(database)/documents/campaigns/$(campaignId)).data.ownerId == request.auth.uid &&
+          (
+            // Action: Review candidate (set verdict & scientific notes)
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt'])
+          );
+
+        allow delete: if false;
+      }
+    }
+  }
+}
